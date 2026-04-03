@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Knowledge Memory"
+  short_description: "Turn resources into durable, readable project notes"
+  default_prompt: "Use $project-knowledge-memory to turn this resource into a human-readable note in knowledge/ and update INDEX.md."
