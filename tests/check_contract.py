@@ -9,8 +9,20 @@ for name in required:
 skill = (ROOT / 'SKILL.md').read_text(encoding='utf-8')
 assert skill.startswith('---\nname: project-knowledge-memory\n')
 assert skill.split('---', 2)[1].count('description:') == 1
-for marker in ('Project', 'Global', 'INDEX.md', 'project-only', 'authorization', 'superseded'):
+for marker in ('Project', 'Global', 'INDEX.md', 'project-only', 'superseded'):
     assert marker in skill, marker
+# Guard against replacing the original project-writing workflow/templates.
+import subprocess
+history = subprocess.run(['git', 'show', '3005a11:SKILL.md'], cwd=ROOT, text=True, capture_output=True) if (ROOT / '.git').exists() else None
+if history is not None and history.returncode == 0:
+    original_skill = history.stdout
+    assert skill[skill.index('## Workflow'):] == original_skill[original_skill.index('## Workflow'):]
+    original_reference = subprocess.check_output(['git', 'show', '3005a11:REFERENCE.md'], cwd=ROOT, text=True)
+    assert (ROOT / 'REFERENCE.md').read_text().startswith(original_reference.rstrip())
+else:
+    print('SKIP: original revision comparison (Git history unavailable)')
+assert 'install-skill-from-github.py' in (ROOT / 'README.md').read_text()
+assert '```mermaid\nflowchart TD' in (ROOT / 'README.md').read_text()
 links = 0
 for name in required:
     text = (ROOT / name).read_text(encoding='utf-8')

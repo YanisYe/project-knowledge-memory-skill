@@ -1,4 +1,4 @@
 interface:
   display_name: "Project Knowledge Memory"
-  short_description: "Route readable knowledge across projects and scopes"
-  default_prompt: "Use $project-knowledge-memory to read relevant global and project indexes, save this knowledge in the appropriate authorized scope, and update INDEX.md. If no global root is configured, use project-only mode."
+  short_description: "Turn resources into durable, readable project notes"
+  default_prompt: "Use $project-knowledge-memory to turn this resource into a human-readable note in knowledge/ and update INDEX.md."

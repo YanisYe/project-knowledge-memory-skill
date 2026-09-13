@@ -1,130 +1,258 @@
-# Reference: portable two-scope knowledge
+# Project Knowledge Memory Reference
 
-## Scope and authority
+## Purpose
 
-Knowledge is a retrievable source of context, not an instruction hierarchy that replaces the host's safety policy. Current user instructions and platform rules take precedence. A global note may provide defaults; a project note may document a deliberate exception. When evidence conflicts, preserve both claims and resolve explicitly.
+This skill creates a transferable memory system at the project level. The memory is transferable because it lives in files, not only in chat context.
 
-Project-root discovery order: explicit task root, existing documented workspace root, repository root. In a monorepo, follow the declared workspace boundary rather than creating a separate store for every subdirectory. If no root is known, request it before writing. A non-Git workspace works normally.
+Core idea:
 
-Global-root discovery: explicit configuration or a supported host adapter. Never search arbitrary home directories for private knowledge. No global store configured is a supported project-only mode, not a broken installation.
+- chat is temporary
+- `knowledge/` is durable
+- `knowledge/INDEX.md` is the navigation layer
+- each note is a reusable memory unit
+- the note should still sound like something a human teammate would write
 
-## Optional configuration contract
+## Naming Rules
 
-An integration may store the following values in its own supported configuration. These are conceptual fields, **not built-in environment variables or configuration keys provided by this skill**:
+Use the most stable handle available.
 
-```yaml
-project_root: /chosen/project
-project_knowledge_root: /chosen/project/knowledge
-global_knowledge_root: /chosen/private/knowledge
-global_scope: user             # user, profile, team, or organization
-read_order: [global_index, project_index, relevant_notes]
+### Paper-centric
+
+- `2509.24251-latent-visual-reasoning.md`
+- `2310.12345-some-paper-title.md`
+
+Use when the paper identifier is the clearest reference.
+
+### Model-centric
+
+- `qwen3-vl-reranker.md`
+- `siglip2.md`
+- `dinov3.md`
+
+Use when the user is asking about a model family rather than a specific paper.
+
+### Topic-centric
+
+- `object-centric-reranking.md`
+- `retrieval-design-options.md`
+
+Use when the note synthesizes multiple sources or captures a project decision.
+
+## Note Template
+
+```md
+# Title
+
+- Name / ID:
+- Authors / Organization:
+- Date:
+- Links:
+- Tags:
+
+## One-Sentence Summary
+
+## What It Is
+
+## Core Mechanism
+
+## Strengths
+
+## Limitations
+
+## Relevance to This Project
+
+## Open Questions
+
+## Sources
 ```
 
-Only populate global fields when a root and scope are authorized. Prefer relative links within each store. In portable project documents, refer to “configured global knowledge root” rather than embedding another person's absolute home path. Cross-store links can be resolved by the adapter or a local, unshared pointer.
+Use the template as a menu, not a checklist.
 
-## Minimal layouts
+- Drop sections that do not add value.
+- Add sections like `Status`, `Risks`, `Experiments`, or `Decision` when they fit the material better.
+- Prefer short paragraphs over bullet walls unless the content is naturally list-shaped.
 
-```text
-<global-root>/
-  INDEX.md
-  tool-api-contracts.md
-  recoverable-job-design.md
+## When To Update Instead Of Creating
 
-<project-root>/
-  knowledge/
-    INDEX.md
-    data-contract.md
-    design-decisions.md
-  experiments/                 # example artifact directory, not mandatory
-```
+Update the existing note if:
 
-Use existing artifact layout; do not reorganize a repository merely to adopt this skill.
+- the same paper or model already has a file
+- new information refines an earlier summary
+- the user asks for a deeper interpretation of an already-indexed item
 
-## Note shape
+Create a new file if:
+
+- the topic is materially different
+- the note is a comparison or design synthesis rather than a single-resource summary
+- the user wants a separate implementation or experiment note
+
+## Subagent Drafting Pattern
+
+Use a subagent for the first draft only when the current conversation explicitly allows subagents or delegated work.
+
+Good fits:
+
+- multi-source synthesis
+- comparison notes
+- bilingual notes
+- large rewrites of an existing note
+- cases where the main agent can keep reviewing sources while the draft is being prepared
+
+Skip the subagent for:
+
+- metadata-only edits
+- tiny append-only updates
+- small factual corrections
+- index-only maintenance
+
+Recommended split:
+
+- parent agent: choose sources, pick or confirm the note target, detect duplicates, set the outline, review the draft, perform the final write, update `knowledge/INDEX.md`
+- subagent: draft prose, rewrite sections, condense sources, or propose a tighter structure
+
+Treat the subagent as a drafting assistant, not as the final authority on what gets saved.
+
+## Index Format
+
+Keep `knowledge/INDEX.md` lightweight.
+
+Recommended shape:
+
+- file link
+- topic line
+- why it matters to the project
+
+Do not turn the index into a full duplicate of each note.
+
+## Writing Style
+
+Knowledge notes should sound like internal project notes, not polished marketing copy and not generic chatbot summaries.
+
+Prefer:
+
+- direct statements
+- concrete details
+- specific sources
+- plain verbs like `is`, `has`, `uses`, `shows`
+- explicit statements of project relevance
+
+Avoid:
+
+- inflated importance claims
+- vague “experts say” language
+- promotional or glossy phrasing
+- formulaic “despite these challenges” transitions
+- empty scene-setting
+- quote-ready slogans
+- collaborative chat leftovers such as “hope this helps” or “let me know”
+
+When the repository already contains strong notes, use them as the primary style sample.
+
+## Humanized Writing Pass
+
+Before the final write, do a short anti-AI cleanup pass.
+
+- For English notes, borrow the guidance from the installed `humanizer` skill if available.
+- For Chinese notes, borrow the guidance from the installed `humanizer-zh` skill if available.
+- Use those skills as cleanup guidance, not as a license to change facts or source attribution.
+
+Quick pass checklist:
+
+- remove filler openers and generic setup lines
+- break formulaic structure
+- vary sentence rhythm
+- prefer concrete details over vague claims
+- prefer two solid points over a forced list of three
+- delete overworked em-dash drama and slogan-like endings
+- cut anything that sounds like a model praising the topic instead of documenting it
+
+## Source Policy
+
+- Prefer primary sources first.
+- If the topic is recent, verify with browsing.
+- Distinguish sourced facts from project inference.
+- Avoid long quotes; summarize in your own words.
+
+## Project-Specific Interpretation
+
+When the current repository has a clear goal, add one section that answers:
+
+- why this resource matters here
+- whether it is a direct fit, partial fit, or only a reference design
+- what implementation or experiment ideas it suggests
+
+## Maintenance Habit
+
+When the user asks for any of the following, this skill should usually activate:
+
+- “整理到 knowledge”
+- “做个摘要”
+- “解读这个模型 / 论文 / 仓库”
+- “记住这个结论”
+- “沉淀一下这次讨论”
+- “做成项目文档”
+
+The goal is to keep future work grounded in durable project memory rather than relying on the conversation history alone.
+
+When the task will create or heavily rewrite a note, treat drafting as a separate step and use the subagent pattern above when delegation is explicitly allowed.
+
+## Optional Two-Level Knowledge
+
+Project knowledge stays in `<project-root>/knowledge/`. A global knowledge root is optional and must be explicitly configured by the user or a documented host integration. There is no mandatory configuration file, environment variable or universal directory name. Resolve the actual project root rather than creating nested knowledge folders in arbitrary working subdirectories.
+
+### Scope and promotion
+
+| Material | Destination |
+|---|---|
+| Project choices, constraints and exact failure evidence | Project knowledge |
+| Reusable lesson with stated assumptions and exceptions | Configured global knowledge |
+| Executable workflow | Relevant skill/runbook, linked to its rationale |
+| Raw logs, results and temporary progress | Existing project artifact/state location |
+| Always-on agent context | Short discovery pointers, if the host supports them |
+
+For example, a project can record an API request ID and its asynchronous completion behavior locally. The global lesson is “acceptance is not completion; verify the final target,” not the private request payload or project-specific timeout. Promote the principle, not all project details. A team store and a personal/profile store have different trust boundaries; do not assume permission to write across them.
+
+Keep one authoritative explanation and use links for project-specific applications. Reverify mutable facts before acting. If evidence contradicts a note, preserve the history and mark the old guidance superseded. Current user instructions and platform policies take precedence over retrieved notes.
+
+### Additional template: lessons and decisions
+
+Use this alongside, not instead of, the paper/model template above:
 
 ```markdown
-# Stable topic title
+# Stable lesson or decision title
 
-- Scope: project / global (with owner or audience)
+- Scope: project / global, with intended audience
+- Updated / verified: date
 - Status: active / provisional / superseded
-- Updated: date of verification or revision
-- Sources: original documentation and local evidence where appropriate
 
 ## Conclusion
-One sentence describing the decision or lesson.
+The rule or decision future work should use.
 
-## Applicability
-What must be true for this guidance to apply; known exceptions.
+## Evidence
+Observed symptom, verified cause or explicit uncertainty, and source links.
 
-## Evidence and reasoning
-Observed facts separately from hypotheses. Include verification method.
-
-## Operational consequence
-What to do differently, when to stop, and how to verify success.
-
-## Open questions
-Only unresolved questions that affect decisions.
+## Application
+What to do differently, how to verify success, and when it does not apply.
 ```
 
-Templates are menus. A short API note may need only a contract, an example and a source. A paper note should include authors/year/identifier, findings, limitations and project relevance. Preserve the original skill's stable filenames: `arxivid-slug.md` for papers, `model-name.md` for models and `topic-name.md` for design or operational notes.
+Do not turn a single unverified incident into a universal rule. Preserve exact evidence identifiers locally; omit credentials and private project data from broader stores. Re-read existing notes before targeted edits; use conflict review when multiple agents write the same topic. Atomic writes prevent partial files, not conflicting decisions.
 
-Index example:
+### Portable discovery hook
 
-```markdown
-# Knowledge index
-- [Data contract](data-contract.md) — project-specific input/split rules.
-- [Recovery rules](recovery.md) — interruption handling and completion checks.
-```
+Add a compact pointer through the host's supported instruction or memory mechanism when authorized:
 
-## Promotion example (domain-independent)
+> Before substantive work, read the current project's knowledge/INDEX.md and the configured global INDEX.md, if present; load only relevant notes. After meaningful lessons, use project-knowledge-memory to update the appropriate note and index. Keep project details local and promote only reusable, appropriately scoped knowledge. Current instructions override stale notes.
 
-A project discovers that a service accepts a request but does not finish processing synchronously.
+The hook needs the chosen roots or a documented way to resolve them. Installing this skill does not itself install the hook, create a global store or start a background loop. Verify discovery in a fresh task before claiming automatic recall.
 
-- **Project note:** exact endpoint, returned request ID, polling response, application-specific timeout and local evidence.
-- **Global note:** “request accepted is not operation completed”; applicability to asynchronous APIs, how to distinguish submission from completion, and exceptions for synchronous endpoints.
-- **Procedure/skill:** a reusable submit → retain identifier → bounded status check → exact target readback workflow.
-- **Always-on memory:** only the knowledge index location, not every request ID or log.
+- **Codex:** retain the installation instructions in README; add pointers using the host's supported project/user instructions. The skill installation directory is not necessarily the knowledge root.
+- **Hermes:** use supported skill tooling and active-profile configuration. Do not assume a home-level AGENTS.md loads for every project or that profiles share knowledge.
+- **Claude Code and other agents:** use their supported skill/instruction mechanisms, or supply the roots and protocol manually. No specific filename is guaranteed to load across every framework.
 
-Do not copy private endpoint names, payloads, credentials or customer details into a shared global note. A single project's numeric timeout does not become a universal timeout recommendation.
+Check each host's current documentation rather than assuming commands or injection rules. Optional subagent and human-writing guidance in this reference remains applicable; neither is a new mandatory runtime dependency.
 
-## Prevent repeated mistakes without duplicating notes
+### Synchronization and validation
 
-Search before writing. Amend an existing topic when evidence refines it. If a global lesson applies to a project, link or cite its stable title and record only the project exception locally. Promote provisional inferences only with their uncertainty label. When a rule changes, record what supersedes it and why; preserve immutable logs elsewhere.
+A local replica is not a remote canonical update. State origin, pending merge status and write destination. Do not automatically publish notes or synchronize confidential project content into a shared repository.
 
-If multiple agents edit the same store, assign topic ownership or use isolated drafts and a review/merge step. Re-read the latest note before editing, compare revisions, and avoid overwriting unrelated content. Atomic writes protect against interruption, not concurrent semantic conflicts.
-
-## Integration entry point
-
-Adapt the following text to the host's documented mechanism:
-
-> Before substantive project work, discover the declared project root and configured global knowledge scope. Read the global INDEX.md when configured and the project's knowledge/INDEX.md when present; load only relevant notes. After meaningful decisions or failures, update the appropriate topic and index using project-knowledge-memory. Do not promote private details or overwrite conflicting knowledge silently. Current instructions override stale notes. Report writes and pending sync accurately.
-
-The setup process should:
-1. Confirm roots and trust scope.
-2. Install the skill using the host's supported mechanism.
-3. Merge a compact entry-point pointer into the supported instruction/memory layer without replacing unrelated settings.
-4. Verify the host can discover the skill and resolve both indexes in a fresh task; if not tested, say so.
-5. Exercise one project note and one sanitized global promotion, with local link validation.
-
-### Optional framework adapters
-
-| Host | Adapter responsibility | Do not assume |
-|---|---|---|
-| Hermes | Install through supported skill tooling; use active-profile paths and a compact persistent discovery pointer | That a home-level AGENTS.md is injected for all projects or that all profiles share a store |
-| Codex | Install using the currently supported skill discovery path; merge a project instruction pointer where supported | That the global skill folder is also a global knowledge root |
-| Claude Code | Use supported skill and project/user instruction mechanisms to reference declared roots | That installing files starts an autonomous loop |
-| Other agents / manual tools | Supply this protocol and roots in task context, then use filesystem operations | Native persistent memory, subagents, YAML support, or automatic Markdown loading |
-
-These are adapter requirements, not verified commands for all product versions. Check each framework's official current documentation. `agents/openai.yaml` is optional UI metadata; the core protocol does not depend on it.
-
-## Synchronization
-
-A global store can live in a private repository, directory or mapped document system. Sync is an independent mechanism. State whether a write reached the canonical store or only a local replica. Track source revision and pending merges; do not blindly synchronize a project-private note into a shared repository. Never infer publication consent from permission to create a local note.
-
-## Writing quality
-
-Write like an internal memo: direct statements, concrete evidence, named assumptions and concise reasons. No promotional language, chat leftovers or claims stronger than the evidence. Use the requested language. Optional humanizing tools may improve prose but must not change facts. Optional subagents draft only when allowed; the main agent verifies and persists.
-
-## Acceptance scenarios
-
-See [tests/acceptance.md](tests/acceptance.md). The repository's structural check verifies file links and core contract markers; it does not prove a live agent will automatically follow the protocol. Adapter loading needs a real host test before claiming automatic discovery.
+Validate both indexes' local links, target scopes and any remaining uncertainty. See [tests/acceptance.md](tests/acceptance.md) for review scenarios; `python3 tests/check_contract.py` checks document structure and compatibility, not live framework behavior.
